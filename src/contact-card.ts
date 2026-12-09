@@ -1,6 +1,8 @@
 import type {
   HomeAssistant,
   MeshcoreContactCardConfig,
+  ContactSortKey,
+  ContactSortLevel,
   HaFormElement,
 } from "./types.js";
 import { formatLastSeen, escapeHtml, getEntityState } from "./helpers.js";
@@ -179,6 +181,24 @@ const CONTACT_STYLES: string = `
   .filter-bar select:focus {
     border-color: rgba(96, 165, 250, 0.42);
     box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.16);
+  }
+
+  .sort-dir-btn {
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    color: var(--primary-text-color);
+    cursor: pointer;
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .sort-dir-btn[aria-pressed="true"] {
+    border-color: rgba(96, 165, 250, 0.6);
+  }
+  .sort-dir-btn ha-icon {
+    --mdc-icon-size: 18px;
   }
 
   /* ---------- Search input ---------- */
@@ -378,11 +398,36 @@ interface ContactEntry {
 
 const DEFAULT_MAX_AGE_DAYS = 7;
 
+const SORT_KEYS: ContactSortKey[] = ["last_seen", "name", "type", "state"];
+
+function normalizeSortKey(v: unknown): ContactSortKey {
+  return SORT_KEYS.includes(v as ContactSortKey) ? (v as ContactSortKey) : "last_seen";
+}
+
+const TYPE_RANK: Record<string, number> = { repeater: 0, room: 1, "room server": 1, sensor: 2, client: 3 };
+const STATE_RANK: Record<string, number> = { fresh: 0, stale: 1, discovered: 2 };
+
+/** Comparison in the key's natural direction (newest first, A–Z, type/state rank). */
+function compareBy(key: ContactSortKey, a: ContactEntry, b: ContactEntry): number {
+  switch (key) {
+    case "name":
+      return a.advName.localeCompare(b.advName, undefined, { sensitivity: "base" });
+    case "type":
+      return (TYPE_RANK[a.nodeType] ?? 99) - (TYPE_RANK[b.nodeType] ?? 99);
+    case "state":
+      return (STATE_RANK[a.contactState] ?? 99) - (STATE_RANK[b.contactState] ?? 99);
+    default:
+      return b.lastAdvert - a.lastAdvert;
+  }
+}
+
 // ===================== MAIN CLASS =====================
 export class MeshcoreContactCard extends MeshcoreBaseCard {
   protected _config?: MeshcoreContactCardConfig;
   private _currentStateFilter: "all" | "discovered" | "fresh" | "stale" = "all";
   private _currentTypeFilter: "all" | "repeater" | "room" | "sensor" | "client" = "all";
+  private _currentSort: ContactSortKey = "last_seen";
+  private _sortReverse: boolean = false;
   private _searchQuery: string = "";
   private _searchTimeout: number | null = null;
   private _searchInputFocused: boolean = false;
@@ -396,6 +441,9 @@ export class MeshcoreContactCard extends MeshcoreBaseCard {
     this._config = config;
     this._currentStateFilter = config.contact_filter || "all";
     this._currentTypeFilter = config.node_type_filter || "all";
+    const first = config.sort?.[0];
+    this._currentSort = normalizeSortKey(first?.by ?? config.sort_by);
+    this._sortReverse = (first ? first.reverse : config.sort_reverse) === true;
     this._fp = null;
     this._render();
   }
@@ -515,7 +563,39 @@ export class MeshcoreContactCard extends MeshcoreBaseCard {
         }
         return true;
       })
-      .sort((a, b) => b.lastAdvert - a.lastAdvert);
+      .sort((a, b) => this._compareContacts(a, b));
+  }
+
+  private _isFavorite(c: ContactEntry): boolean {
+    const favs = this._config?.favorites;
+    if (!favs?.length) return false;
+    const name = c.advName.toLowerCase();
+    const prefix = (c.pubkeyPrefix ?? "").toLowerCase();
+    return favs.some((f) => {
+      const fav = String(f).trim().toLowerCase();
+      if (!fav) return false;
+      return fav === name || (prefix !== "" && prefix.startsWith(fav) && /^[a-f0-9]{4,}$/.test(fav));
+    });
+  }
+
+  private _compareContacts(a: ContactEntry, b: ContactEntry): number {
+    const favDiff = Number(this._isFavorite(b)) - Number(this._isFavorite(a));
+    if (favDiff) return favDiff;
+    for (const level of this._sortLevels()) {
+      const diff = compareBy(level.by, a, b) * (level.reverse ? -1 : 1);
+      if (diff) return diff;
+    }
+    return compareBy("name", a, b) || a.entityId.localeCompare(b.entityId);
+  }
+
+  /** Active sort levels: UI-controlled primary level + extra levels from config. */
+  private _sortLevels(): ContactSortLevel[] {
+    const primary: ContactSortLevel = { by: this._currentSort, reverse: this._sortReverse };
+    const extra = (this._config?.sort ?? []).slice(1).map((l) => ({
+      by: normalizeSortKey(l?.by),
+      reverse: l?.reverse === true,
+    }));
+    return [primary, ...extra];
   }
 
   private _renderRow(c: ContactEntry, t: LocalizeFunc): string {
@@ -639,7 +719,10 @@ export class MeshcoreContactCard extends MeshcoreBaseCard {
     const wasFocused = this._searchInputFocused;
 
     const t = makeLocalize(this._hass.language ?? this._hass.locale?.language ?? "en");
-    const contacts = this._discoverContacts(t);
+    const allContacts = this._discoverContacts(t);
+    const maxContacts = Math.floor(Number(this._config.max_contacts ?? 0));
+    const contacts =
+      maxContacts > 0 ? allContacts.slice(0, maxContacts) : allContacts;
 
     const stateFilterOptions = [
       "all",
@@ -684,6 +767,27 @@ export class MeshcoreContactCard extends MeshcoreBaseCard {
               .join("")}
           </select>
         </label>
+        <label>
+          <ha-icon icon="mdi:sort"></ha-icon>
+          ${t("card.sort_label")}
+          <select id="contact-sort-select">
+            ${SORT_KEYS
+              .map(
+                (opt) => `
+              <option value="${opt}" ${this._currentSort === opt ? "selected" : ""}>
+                ${t(`card.sort_${opt}`)}
+              </option>`
+              )
+              .join("")}
+          </select>
+          <button class="sort-dir-btn" id="contact-sort-dir" title="${escapeHtml(
+            t("card.sort_reverse")
+          )}" aria-pressed="${this._sortReverse}">
+            <ha-icon icon="${
+              this._sortReverse ? "mdi:sort-reverse-variant" : "mdi:sort-variant"
+            }"></ha-icon>
+          </button>
+        </label>
       </div>
     `;
 
@@ -710,7 +814,11 @@ export class MeshcoreContactCard extends MeshcoreBaseCard {
       body +=
         `<div class="section-label">` +
         `<span>${t("card.section_contacts")}</span>` +
-        `<span class="contact-count">(${contacts.length})</span>` +
+        `<span class="contact-count">(${
+          contacts.length === allContacts.length
+            ? contacts.length
+            : `${contacts.length}/${allContacts.length}`
+        })</span>` +
         `</div>` +
         `<div class="contact-list">${contacts
           .map((c) => this._renderRow(c, t))
@@ -754,6 +862,24 @@ export class MeshcoreContactCard extends MeshcoreBaseCard {
         }
       });
     }
+
+    const sortSelect = this.shadowRoot?.querySelector(
+      "#contact-sort-select"
+    ) as HTMLSelectElement | null;
+    if (sortSelect) {
+      sortSelect.addEventListener("change", (e) => {
+        const v = normalizeSortKey((e.target as HTMLSelectElement).value);
+        if (v !== this._currentSort) {
+          this._currentSort = v;
+          this._render();
+        }
+      });
+    }
+
+    this.shadowRoot?.querySelector("#contact-sort-dir")?.addEventListener("click", () => {
+      this._sortReverse = !this._sortReverse;
+      this._render();
+    });
 
     const searchInput = this.shadowRoot?.querySelector(
       "#contact-search-input"
@@ -920,6 +1046,35 @@ export class MeshcoreContactCardEditor extends HTMLElement {
         } as never,
       },
       {
+        name: "max_contacts",
+        label: t("editor.max_contacts"),
+        selector: { number: { min: 0, max: 500, step: 1, mode: "box" } } as never,
+      },
+      {
+        name: "sort_by",
+        label: t("editor.contact_sort_label"),
+        selector: {
+          select: {
+            options: [
+              { value: "last_seen", label: t("card.sort_last_seen") },
+              { value: "name", label: t("card.sort_name") },
+              { value: "type", label: t("card.sort_type") },
+              { value: "state", label: t("card.sort_state") },
+            ],
+          },
+        } as never,
+      },
+      {
+        name: "sort_reverse",
+        label: t("editor.sort_reverse_label"),
+        selector: { boolean: {} } as never,
+      },
+      {
+        name: "favorites",
+        label: t("editor.favorites_label"),
+        selector: { text: {} } as never,
+      },
+      {
         name: "contact_filter",
         label: t("editor.contact_filter_label"),
         selector: {
@@ -952,6 +1107,11 @@ export class MeshcoreContactCardEditor extends HTMLElement {
 
     form.data = {
       max_contact_age_days: this._config.max_contact_age_days ?? DEFAULT_MAX_AGE_DAYS,
+      max_contacts: this._config.max_contacts ?? 0,
+      sort_by: normalizeSortKey(this._config.sort?.[0]?.by ?? this._config.sort_by),
+      sort_reverse:
+        (this._config.sort ? this._config.sort[0]?.reverse : this._config.sort_reverse) === true,
+      favorites: (this._config.favorites ?? []).join(", "),
       contact_filter: this._config.contact_filter || "all",
       node_type_filter: this._config.node_type_filter || "all",
     };
@@ -960,9 +1120,26 @@ export class MeshcoreContactCardEditor extends HTMLElement {
 
     form.addEventListener("value-changed", (e: Event) => {
       const value = (e as CustomEvent<{ value: Record<string, unknown> }>).detail.value;
+      const extraSort = (this._config?.sort ?? []).slice(1);
       this._config = {
         ...this._config,
         max_contact_age_days: Number(value["max_contact_age_days"]),
+        max_contacts: Number(value["max_contacts"] ?? 0) || 0,
+        sort_by: normalizeSortKey(value["sort_by"]),
+        sort_reverse: value["sort_reverse"] === true,
+        // keep extra YAML-defined levels; the editor only controls the first one
+        ...((this._config?.sort?.length ?? 0) > 0
+          ? {
+              sort: [
+                { by: normalizeSortKey(value["sort_by"]), reverse: value["sort_reverse"] === true },
+                ...extraSort,
+              ],
+            }
+          : {}),
+        favorites: String(value["favorites"] ?? "")
+          .split(",")
+          .map((x) => x.trim())
+          .filter(Boolean),
         contact_filter: value["contact_filter"] as
           | "all"
           | "discovered"

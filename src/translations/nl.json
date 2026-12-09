@@ -87,7 +87,13 @@
     "signal_high": "Hoog",
     "mains_powered": "Op netstroom aangesloten",
     "search_placeholder": "Contacten zoeken...",
-    "clear_search": "Zoekresultaten wissen"
+    "clear_search": "Zoekresultaten wissen",
+    "sort_label": "Sorteren:",
+    "sort_last_seen": "Laatst gezien",
+    "sort_name": "Naam",
+    "sort_reverse": "Sorteervolgorde omkeren",
+    "sort_type": "Type",
+    "sort_state": "Status"
   },
   "time": {
     "s_ago": "{n}s geleden",
@@ -130,7 +136,11 @@
     "show_hide_nodes": "Knooppunten weergeven/verbergen",
     "node_type_filter": "Standaardfilter voor knooppunttypen",
     "disabled_animations": "Animaties uitschakelen",
-    "neighbors_expanded_default": "Standaardburen zijn uitgevouwen"
+    "neighbors_expanded_default": "Standaardburen zijn uitgevouwen",
+    "max_contacts": "Maximaal aantal getoonde contacten (0 = onbeperkt)",
+    "contact_sort_label": "Contacten sorteren op",
+    "favorites_label": "Favorieten eerst (namen of pubkey-prefixen, gescheiden door komma's)",
+    "sort_reverse_label": "Sorteervolgorde omkeren"
   },
   "message-card": {
     "send_message": "MESHCORE-BERICHT VERSTUREN",

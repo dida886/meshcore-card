@@ -498,7 +498,9 @@ Displays discovered MeshCore contacts with advanced filtering and contact manage
 
 ### Features
 
-* Sort by most recent advertisement
+* Sort by most recent advertisement (default) or by name, switchable in the card
+* Limit the number of contacts shown (`max_contacts`)
+* Pin favorite contacts above the rest (`favorites`)
 * Online/offline indicators with glow animation
 * Contact icons and pictures
 * Location links to map view
@@ -515,6 +517,29 @@ type: custom:meshcore-contact-card
 
 # Maximum age of contacts to display (default: 7 days)
 max_contact_age_days: 7
+
+# Maximum number of contacts shown, 0 = unlimited (default: 0)
+max_contacts: 0
+
+# Sort order: last_seen (newest first, default) or name (A-Z)
+sort_by: last_seen
+
+# Reverse the sort direction: oldest first / Z-A (default: false)
+sort_reverse: false
+
+# Alternatively, multi-level sorting (overrides sort_by / sort_reverse; favorites stay on top).
+# Keys: last_seen, name, type (repeater > room > sensor > client), state (fresh > stale > discovered)
+# The card's sort controls change the first level; the rest is edited in YAML.
+# sort:
+#   - by: type
+#   - by: last_seen
+#   - by: name
+#     reverse: true
+
+# Favorites pinned above others; match by exact name or pubkey prefix (hex, 4+ chars)
+favorites:
+  - My Repeater
+  - a1b2c3d4
 
 # Filter by contact state (default: all)
 contact_filter: all

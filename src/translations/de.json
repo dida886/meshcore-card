@@ -87,7 +87,13 @@
     "signal_high": "Hoch",
     "mains_powered": "Netzbetrieben",
     "search_placeholder": "Kontakte suchen...",
-    "clear_search": "Suche löschen"
+    "clear_search": "Suche löschen",
+    "sort_label": "Sortierung:",
+    "sort_last_seen": "Zuletzt gesehen",
+    "sort_name": "Name",
+    "sort_reverse": "Sortierrichtung umkehren",
+    "sort_type": "Typ",
+    "sort_state": "Status"
   },
   "time": {
     "s_ago": "vor {n}s",
@@ -130,7 +136,11 @@
     "show_hide_nodes": "Knoten anzeigen/ausblenden",
     "node_type_filter": "Standardfilter für Knotentypen",
     "disabled_animations": "Animationen deaktivieren",
-    "neighbors_expanded_default": "Standardnachbarn erweitert"
+    "neighbors_expanded_default": "Standardnachbarn erweitert",
+    "max_contacts": "Maximal angezeigte Kontakte (0 = unbegrenzt)",
+    "contact_sort_label": "Kontakte sortieren nach",
+    "favorites_label": "Favoriten zuerst (Namen oder Pubkey-Präfixe, durch Komma getrennt)",
+    "sort_reverse_label": "Sortierrichtung umkehren"
   },
   "message-card": {
     "send_message": "MESHCORE-NACHRICHT SENDEN",

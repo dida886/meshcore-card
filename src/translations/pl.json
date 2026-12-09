@@ -87,7 +87,13 @@
     "signal_high": "Wysoki",
     "mains_powered": "Zasilanie z sieci elektrycznej",
     "search_placeholder": "Wyszukaj kontakty...",
-    "clear_search": "Wyczyść wyniki wyszukiwania"
+    "clear_search": "Wyczyść wyniki wyszukiwania",
+    "sort_label": "Sortuj:",
+    "sort_last_seen": "Ostatnio widziany",
+    "sort_name": "Nazwa",
+    "sort_reverse": "Odwróć kierunek sortowania",
+    "sort_type": "Typ",
+    "sort_state": "Stan"
   },
   "time": {
     "s_ago": "{n} s temu",
@@ -130,7 +136,11 @@
     "show_hide_nodes": "Pokaż/Ukryj węzły",
     "node_type_filter": "Domyślny filtr typu węzła",
     "disabled_animations": "Wyłącz animacje",
-    "neighbors_expanded_default": "Rozwiń listę sąsiadów domyślnych"
+    "neighbors_expanded_default": "Rozwiń listę sąsiadów domyślnych",
+    "max_contacts": "Maksymalna liczba wyświetlanych kontaktów (0 = bez limitu)",
+    "contact_sort_label": "Sortuj kontakty według",
+    "favorites_label": "Ulubione na początku (nazwy lub prefiksy klucza, oddzielone przecinkami)",
+    "sort_reverse_label": "Odwróć kierunek sortowania"
   },
   "message-card": {
     "send_message": "WYŚLIJ WIADOMOŚĆ MESHCORE",
