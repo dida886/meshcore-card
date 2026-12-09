@@ -87,7 +87,13 @@
     "signal_high": "Élevé",
     "mains_powered": "Alimenté sur secteur",
     "search_placeholder": "Rechercher des contacts...",
-    "clear_search": "Effacer la recherche"
+    "clear_search": "Effacer la recherche",
+    "sort_label": "Tri :",
+    "sort_last_seen": "Dernière activité",
+    "sort_name": "Nom",
+    "sort_reverse": "Inverser le sens du tri",
+    "sort_type": "Type",
+    "sort_state": "État"
   },
   "time": {
     "s_ago": "il y a {n}s",
@@ -130,7 +136,11 @@
     "show_hide_nodes": "Afficher/Masquer les nœuds",
     "node_type_filter": "Filtre de type de nœud par défaut",
     "disabled_animations": "Désactiver les animations",
-    "neighbors_expanded_default": "Voisins par défaut développés"
+    "neighbors_expanded_default": "Voisins par défaut développés",
+    "max_contacts": "Nombre maximum de contacts affichés (0 = illimité)",
+    "contact_sort_label": "Trier les contacts par",
+    "favorites_label": "Favoris en premier (noms ou préfixes de clé, séparés par des virgules)",
+    "sort_reverse_label": "Inverser le sens du tri"
   },
   "message-card": {
     "send_message": "ENVOYER UN MESSAGE MESHCORE",

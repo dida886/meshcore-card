@@ -68,11 +68,32 @@ export interface MeshcoreNodeCardConfig {
   disabled_animations?: boolean;
 }
 
+export type ContactSortKey = "last_seen" | "name" | "type" | "state";
+
+export interface ContactSortLevel {
+  by: ContactSortKey;
+  reverse?: boolean;
+}
+
 export interface MeshcoreContactCardConfig {
   type?: string;
   contact_filter?: "all" | "discovered" | "fresh" | "stale";
   node_type_filter?: "all" | "repeater" | "room" | "sensor" | "client";
   max_contact_age_days?: number;
+  /** Maximum number of contacts shown; 0 / unset = unlimited. */
+  max_contacts?: number;
+  /** Sort order: "last_seen" (newest first, default) or "name" (A–Z). */
+  sort_by?: ContactSortKey;
+  /** Reverse the sort direction (oldest first / Z–A). Favorites stay on top. */
+  sort_reverse?: boolean;
+  /**
+   * Multi-level sort, applied in order after favorites. When set, it takes
+   * precedence over sort_by / sort_reverse (the card's sort controls change
+   * the first level).
+   */
+  sort?: ContactSortLevel[];
+  /** Contact names or pubkey prefixes pinned above the others. */
+  favorites?: string[];
   grid_options?: GridOptions;
 }
 

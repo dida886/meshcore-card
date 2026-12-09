@@ -87,9 +87,13 @@
     "offline_message": "Node is currently offline. No data available.",
     "mains_powered": "Mains powered",
     "search_placeholder": "Search contacts...",
-    "clear_search": "Clear search"
-
-
+    "clear_search": "Clear search",
+    "sort_label": "Sort:",
+    "sort_last_seen": "Last seen",
+    "sort_name": "Name",
+    "sort_reverse": "Reverse sort direction",
+    "sort_type": "Type",
+    "sort_state": "State"
   },
   "time": {
     "s_ago": "{n}s ago",
@@ -132,7 +136,11 @@
     "show_hide_nodes": "Show/Hide nodes",
     "node_type_filter": "Default node type filter",
     "node_type_filter_label": "Node type filter",
-    "neighbors_expanded_default": "Default neighbors expanded"
+    "neighbors_expanded_default": "Default neighbors expanded",
+    "max_contacts": "Maximum contacts shown (0 = unlimited)",
+    "contact_sort_label": "Sort contacts by",
+    "favorites_label": "Favorites first (names or pubkey prefixes, comma separated)",
+    "sort_reverse_label": "Reverse sort order"
   },
   "message-card": {
     "send_message": "SEND MESHCORE MESSAGE",
@@ -167,32 +175,32 @@
     "select_hub": "Select hub"
   },
   "cli": {
-  "title": "MeshCore CLI",
-  "select_hub": "Select hub",
-  "command_placeholder": "Enter command...",
-  "run": "Run",
-  "clear": "Clear",
-  "console": "Console",
-  "not_available": "CLI Command is not available. Check MeshCore integration version (>= 2.9.0) and enable CLI in settings.",
-  "no_hubs": "No hubs with CLI support found. Make sure CLI is enabled in MeshCore integration settings.",
-  "error_no_run_button": "Run button not found",
-  "error_send": "Error sending command",
-  "editor_show_clear": "Show clear button",
-  "editor_info": "The CLI card allows you to send commands to MeshCore hubs. Requires MeshCore integration ≥ 2.9.0 and CLI enabled in settings."
-},
-"trace": {
-  "title": "MeshCore Trace",
-  "select_contact": "Select contact",
-  "timeout_label": "Timeout (seconds)",
-  "trace_button": "Send Trace",
-  "sending": "📡 Sending trace...",
-  "success": "✅ Trace sent successfully!",
-  "error": "❌ Error: {error}",
-  "error_no_contact": "❌ Please select a contact",
-  "no_contacts": "No contacts found. Make sure MeshCore integration is working and contacts are discovered.",
-  "info": "Sends a trace request to the selected contact with the specified timeout.",
-  "editor_timeout_label": "Default timeout (seconds)",
-  "editor_info": "This card allows you to send a trace request to any discovered MeshCore contact. You can set the default timeout in the editor or change it per use in the card.",
-  "trace.zero_hop_only": "Trace works ONLY for 0-hop (direct) connections"
-}
+    "title": "MeshCore CLI",
+    "select_hub": "Select hub",
+    "command_placeholder": "Enter command...",
+    "run": "Run",
+    "clear": "Clear",
+    "console": "Console",
+    "not_available": "CLI Command is not available. Check MeshCore integration version (>= 2.9.0) and enable CLI in settings.",
+    "no_hubs": "No hubs with CLI support found. Make sure CLI is enabled in MeshCore integration settings.",
+    "error_no_run_button": "Run button not found",
+    "error_send": "Error sending command",
+    "editor_show_clear": "Show clear button",
+    "editor_info": "The CLI card allows you to send commands to MeshCore hubs. Requires MeshCore integration ≥ 2.9.0 and CLI enabled in settings."
+  },
+  "trace": {
+    "title": "MeshCore Trace",
+    "select_contact": "Select contact",
+    "timeout_label": "Timeout (seconds)",
+    "trace_button": "Send Trace",
+    "sending": "📡 Sending trace...",
+    "success": "✅ Trace sent successfully!",
+    "error": "❌ Error: {error}",
+    "error_no_contact": "❌ Please select a contact",
+    "no_contacts": "No contacts found. Make sure MeshCore integration is working and contacts are discovered.",
+    "info": "Sends a trace request to the selected contact with the specified timeout.",
+    "editor_timeout_label": "Default timeout (seconds)",
+    "editor_info": "This card allows you to send a trace request to any discovered MeshCore contact. You can set the default timeout in the editor or change it per use in the card.",
+    "trace.zero_hop_only": "Trace works ONLY for 0-hop (direct) connections"
+  }
 }

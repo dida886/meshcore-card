@@ -87,7 +87,13 @@
     "offline_message": "Нода оффлайн. Данные недоступны.",
     "mains_powered": "Питание от сети",
     "search_placeholder": "Поиск контактов...",
-    "clear_search": "Очистить результаты поиска"
+    "clear_search": "Очистить результаты поиска",
+    "sort_label": "Сортировка:",
+    "sort_last_seen": "Последняя активность",
+    "sort_name": "Имя",
+    "sort_reverse": "Обратить порядок сортировки",
+    "sort_type": "Тип",
+    "sort_state": "Состояние"
   },
   "time": {
     "s_ago": "{n}с назад",
@@ -130,7 +136,11 @@
     "show_hide_nodes": "Показать/Скрыть ноды",
     "node_type_filter": "Фильтр типов нод по умолчанию",
     "node_type_filter_label": "Фильтр по типу ноды",
-    "neighbors_expanded_default": "Список соседей по умолчанию раскрыт"
+    "neighbors_expanded_default": "Список соседей по умолчанию раскрыт",
+    "max_contacts": "Максимум отображаемых контактов (0 = без ограничений)",
+    "contact_sort_label": "Сортировать контакты по",
+    "favorites_label": "Избранные сначала (имена или префиксы ключа через запятую)",
+    "sort_reverse_label": "Обратить порядок сортировки"
   },
   "message-card": {
     "send_message": "ОТПРАВИТЬ MESHCORE СООБЩЕНИЕ",
